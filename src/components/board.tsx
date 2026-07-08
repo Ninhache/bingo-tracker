@@ -36,6 +36,18 @@ function formatNumber(n: number): string {
   return isStarNumber(n) ? `★${n}` : String(n);
 }
 
+/** Copie via un textarea éphémère — seul chemin qui marche partout. */
+function legacyCopy(text: string): void {
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  textarea.remove();
+}
+
 /**
  * Le plateau de jeu — spec §4. Tous les membres peuvent cocher/décocher :
  * l'état vient du serveur (rendu initial) puis se synchronise par polling.
@@ -186,12 +198,25 @@ export function Board({ initialState }: { initialState: SessionState }) {
   }, [confirmNewGame, code, router, showToast]);
 
   const copyLink = useCallback(async () => {
+    const url = window.location.href;
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        // Fallback hors contexte sécurisé / API indisponible.
+        legacyCopy(url);
+      }
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      showToast("Copie impossible sur ce navigateur.");
+      // L'API moderne peut être refusée (permissions) même en contexte sécurisé.
+      try {
+        legacyCopy(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      } catch {
+        showToast("Copie impossible sur ce navigateur.");
+      }
     }
   }, [showToast]);
 
@@ -215,17 +240,23 @@ export function Board({ initialState }: { initialState: SessionState }) {
         </div>
       )}
 
-      <header className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-xs text-muted">Code de la partie</p>
-          <p className="font-mono text-2xl font-semibold tracking-[0.2em]">{code}</p>
-        </div>
+      <header>
+        {/* Le code EST le bouton de partage : un tap n'importe où copie le lien. */}
         <button
           type="button"
           onClick={copyLink}
-          className="h-12 rounded-lg bg-surface px-4 text-sm text-ink transition-colors duration-150 active:bg-raised"
+          aria-label={`Copier le lien de la partie ${code}`}
+          className="flex min-h-16 w-full items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 transition-colors duration-150 active:bg-raised"
         >
-          {copied ? "Lien copié ✓" : "Copier le lien"}
+          <span className="flex flex-col items-start text-left">
+            <span className="text-xs text-muted">Code de la partie</span>
+            <span className="font-mono text-2xl font-semibold tracking-[0.2em] text-ink">
+              {code}
+            </span>
+          </span>
+          <span className={`shrink-0 text-sm ${copied ? "font-medium text-star" : "text-muted"}`}>
+            {copied ? "Lien copié ✓" : "Copier le lien"}
+          </span>
         </button>
       </header>
 
