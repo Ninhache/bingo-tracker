@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { EmptyState } from "@/components/doodles/empty-state";
+import { Squiggles } from "@/components/doodles/squiggles";
 import { HomeActions } from "@/components/home-actions";
 import { NameForm } from "@/components/name-form";
+import { BUBBLE_PRESS, BUBBLE_VARIANTS } from "@/components/ui/bubble";
 import { getDb } from "@/lib/db";
 import { getIdentity } from "@/lib/identity";
 
@@ -17,9 +20,12 @@ export default async function HomePage() {
   if (!user) {
     return (
       <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-12">
-        <header className="text-center">
-          <h1 className="text-4xl font-medium tracking-tight">Bingo</h1>
-          <p className="mt-2 text-muted">Suivi partagé des numéros sortis.</p>
+        <header className="relative text-center">
+          <Squiggles className="pointer-events-none absolute -top-12 left-1/2 w-64 -translate-x-1/2 opacity-60" />
+          <h1 className="relative text-5xl font-extrabold tracking-tight">Bingo</h1>
+          <p className="relative mt-2 font-medium text-muted">
+            Suivi partagé des numéros sortis.
+          </p>
         </header>
         <NameForm />
       </main>
@@ -47,27 +53,27 @@ export default async function HomePage() {
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-8 px-6 py-10">
       <header>
-        <h1 className="text-3xl font-medium tracking-tight">Salut {user.name}</h1>
-        <p className="mt-1 text-sm text-muted">
+        <h1 className="text-3xl font-extrabold tracking-tight">Salut {user.name}</h1>
+        <p className="mt-1 text-sm font-medium text-muted">
           Crée une partie ou rejoins-en une avec son code.
         </p>
       </header>
       <HomeActions />
       <section aria-labelledby="my-games">
-        <h2 id="my-games" className="text-sm text-muted">
+        <h2 id="my-games" className="text-sm font-bold text-muted">
           Tes parties
         </h2>
         {memberships.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">
-            Aucune pour l&apos;instant — lance la première ce soir.
-          </p>
+          <div className="mt-6">
+            <EmptyState message="Aucune pour l'instant — lance la première ce soir." />
+          </div>
         ) : (
           <ul className="mt-3 flex flex-col gap-2">
             {memberships.map(({ session }) => (
               <li key={session.code}>
                 <Link
                   href={`/s/${session.code}`}
-                  className="flex items-center justify-between gap-3 rounded-lg bg-surface px-4 py-3 transition-colors duration-150 active:bg-raised"
+                  className={`flex items-center justify-between gap-3 px-4 py-3 ${BUBBLE_PRESS} ${BUBBLE_VARIANTS.neutral}`}
                 >
                   <span className="font-mono text-lg tracking-[0.2em]">
                     {session.code}

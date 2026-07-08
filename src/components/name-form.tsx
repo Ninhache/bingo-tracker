@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { MAX_NAME_LENGTH } from "@/lib/bingo";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 /**
  * Formulaire d'identité légère : un prénom → POST /api/me → cookie signé,
@@ -44,7 +46,7 @@ export function NameForm({ joinCode }: { joinCode?: string }) {
       <label htmlFor="name" className="text-sm text-muted">
         Ton prénom
       </label>
-      <input
+      <Input
         id="name"
         name="name"
         type="text"
@@ -54,15 +56,16 @@ export function NameForm({ joinCode }: { joinCode?: string }) {
         autoFocus
         value={name}
         onChange={(event) => setName(event.target.value)}
-        className="h-12 rounded-lg border border-edge bg-surface px-4 text-lg text-ink outline-none focus:border-primary"
+        className="text-lg"
       />
-      <button
+      <Button
         type="submit"
+        variant="primary"
         disabled={submitting || name.trim().length === 0}
-        className="h-12 rounded-lg bg-primary font-medium text-primary-ink transition-colors duration-150 disabled:opacity-50"
+        className="h-12"
       >
         {submitting ? "Un instant…" : joinCode ? "Rejoindre la partie" : "C'est parti"}
-      </button>
+      </Button>
       {error && (
         <p role="alert" className="text-sm text-danger-soft">
           {error}

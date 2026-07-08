@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { CODE_LENGTH } from "@/lib/codes";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 /**
  * Actions de la home pour un utilisateur identifié :
@@ -43,19 +45,20 @@ export function HomeActions() {
 
   return (
     <section aria-label="Créer ou rejoindre une partie" className="flex flex-col gap-4">
-      <button
+      <Button
         type="button"
+        variant="primary"
         onClick={createGame}
         disabled={creating}
-        className="h-14 rounded-lg bg-primary text-lg font-medium text-primary-ink transition-colors duration-150 disabled:opacity-50"
+        className="h-14 text-lg"
       >
         {creating ? "Création…" : "Nouvelle partie"}
-      </button>
+      </Button>
       <form onSubmit={joinGame} className="flex gap-2">
         <label htmlFor="join-code" className="sr-only">
           Code de la partie à rejoindre
         </label>
-        <input
+        <Input
           id="join-code"
           name="code"
           type="text"
@@ -67,15 +70,15 @@ export function HomeActions() {
           placeholder="CODE"
           value={code}
           onChange={(event) => setCode(event.target.value.toUpperCase())}
-          className="h-12 min-w-0 flex-1 rounded-lg border border-edge bg-surface px-4 font-mono text-lg tracking-[0.2em] text-ink outline-none placeholder:text-muted/60 focus:border-primary"
+          className="min-w-0 flex-1 font-mono text-lg tracking-[0.2em]"
         />
-        <button
+        <Button
           type="submit"
           disabled={code.trim().length === 0}
-          className="h-12 shrink-0 rounded-lg bg-surface px-5 text-sm font-medium text-ink transition-colors duration-150 active:bg-raised disabled:opacity-50"
+          className="h-12 shrink-0 px-5 text-sm"
         >
           Rejoindre
-        </button>
+        </Button>
       </form>
       {error && (
         <p role="alert" className="text-sm text-danger-soft">

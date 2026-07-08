@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Board } from "@/components/board";
+import { EmptyState } from "@/components/doodles/empty-state";
 import { NameForm } from "@/components/name-form";
+import { BUBBLE_PRESS, BUBBLE_VARIANTS } from "@/components/ui/bubble";
 import { normalizeCode } from "@/lib/codes";
 import { getDb } from "@/lib/db";
 import { getIdentity } from "@/lib/identity";
@@ -24,14 +26,17 @@ export default async function SessionPage({
   if (!session) {
     return (
       <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-        <h1 className="text-2xl font-medium">Partie introuvable</h1>
-        <p className="text-muted">Vérifie le code — il a peut-être été mal recopié.</p>
-        <Link
-          href="/"
-          className="mt-2 rounded-lg bg-primary px-5 py-3 font-medium text-primary-ink"
+        <EmptyState
+          title="Partie introuvable"
+          message="Vérifie le code — il a peut-être été mal recopié."
         >
-          Retour à l&apos;accueil
-        </Link>
+          <Link
+            href="/"
+            className={`mt-2 px-5 py-3 font-bold ${BUBBLE_PRESS} ${BUBBLE_VARIANTS.primary}`}
+          >
+            Retour à l&apos;accueil
+          </Link>
+        </EmptyState>
       </main>
     );
   }
@@ -45,7 +50,7 @@ export default async function SessionPage({
     return (
       <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-12">
         <header className="text-center">
-          <h1 className="text-3xl font-medium tracking-tight">On t&apos;attend !</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">On t&apos;attend !</h1>
           <p className="mt-2 text-muted">
             Donne ton prénom pour rejoindre la partie{" "}
             <span className="font-mono tracking-[0.15em]">{session.code}</span>.
@@ -69,7 +74,14 @@ export default async function SessionPage({
     // Session supprimée entre les deux requêtes — cas théorique.
     return (
       <main className="flex flex-1 items-center justify-center px-6">
-        <p className="text-muted">Cette partie n&apos;existe plus.</p>
+        <EmptyState message="Cette partie n'existe plus.">
+          <Link
+            href="/"
+            className={`mt-2 px-5 py-3 font-bold ${BUBBLE_PRESS} ${BUBBLE_VARIANTS.primary}`}
+          >
+            Retour à l&apos;accueil
+          </Link>
+        </EmptyState>
       </main>
     );
   }
