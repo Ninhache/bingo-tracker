@@ -10,6 +10,9 @@ import {
   isStarNumber,
 } from "@/lib/bingo";
 import type { SessionState } from "@/lib/session-state";
+import { StarFace } from "@/components/doodles/star-face";
+import { BUBBLE_CARD, BUBBLE_PRESS, BUBBLE_VARIANTS } from "@/components/ui/bubble";
+import { Button } from "@/components/ui/button";
 
 /** Cadence de synchro entre téléphones (spec §4). */
 const POLL_INTERVAL_MS = 2000;
@@ -228,15 +231,17 @@ export function Board({ initialState }: { initialState: SessionState }) {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 py-6">
       {state.supersededByCode && (
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-primary px-4 py-3 text-primary-ink">
-          <p className="text-sm font-medium">Une nouvelle partie a été lancée.</p>
-          <button
+        <div
+          className={`flex items-center justify-between gap-3 px-4 py-3 ${BUBBLE_CARD} ${BUBBLE_VARIANTS.primary}`}
+        >
+          <p className="text-sm font-bold">Une nouvelle partie a été lancée.</p>
+          <Button
             type="button"
             onClick={() => router.push(`/s/${state.supersededByCode}`)}
-            className="h-11 shrink-0 rounded-md bg-bg/25 px-4 text-sm font-semibold"
+            className="h-11 shrink-0 px-4 text-sm"
           >
             Rejoindre
-          </button>
+          </Button>
         </div>
       )}
 
@@ -246,23 +251,29 @@ export function Board({ initialState }: { initialState: SessionState }) {
           type="button"
           onClick={copyLink}
           aria-label={`Copier le lien de la partie ${code}`}
-          className="flex min-h-16 w-full items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 transition-colors duration-150 active:bg-raised"
+          className={`flex min-h-16 w-full items-center justify-between gap-3 px-4 py-3 ${BUBBLE_PRESS} ${BUBBLE_VARIANTS.neutral}`}
         >
           <span className="flex flex-col items-start text-left">
-            <span className="text-xs text-muted">Code de la partie</span>
+            <span className="text-xs font-medium text-muted">Code de la partie</span>
             <span className="font-mono text-2xl font-semibold tracking-[0.2em] text-ink">
               {code}
             </span>
           </span>
-          <span className={`shrink-0 text-sm ${copied ? "font-medium text-star" : "text-muted"}`}>
+          <span className={`shrink-0 text-sm ${copied ? "font-bold text-star" : "text-muted"}`}>
             {copied ? "Lien copié ✓" : "Copier le lien"}
           </span>
         </button>
       </header>
 
-      <section aria-label="Dernier numéro sorti" className="rounded-xl bg-surface px-4 py-5 text-center">
+      <section
+        aria-label="Dernier numéro sorti"
+        className={`px-4 py-5 text-center ${BUBBLE_CARD} bg-surface`}
+      >
         {lastDraw ? (
           <div className="flex flex-wrap items-end justify-center gap-x-6 gap-y-2">
+            {isStarNumber(lastDraw.number) && (
+              <StarFace className="h-14 w-14 self-center" />
+            )}
             <p
               className={`font-mono text-7xl font-semibold leading-none tabular-nums ${
                 isStarNumber(lastDraw.number) ? "text-star" : "text-ink"
@@ -290,13 +301,17 @@ export function Board({ initialState }: { initialState: SessionState }) {
         </p>
       </section>
 
-      <div role="group" aria-label="Choix de la vue" className="grid grid-cols-2 gap-1 rounded-lg bg-surface p-1">
+      <div
+        role="group"
+        aria-label="Choix de la vue"
+        className={`grid grid-cols-2 gap-1 p-1 ${BUBBLE_CARD} bg-surface`}
+      >
         <button
           type="button"
           onClick={() => setView("grid")}
           aria-pressed={view === "grid"}
-          className={`h-11 rounded-md text-sm font-medium transition-colors duration-150 ${
-            view === "grid" ? "bg-raised text-ink" : "text-muted"
+          className={`h-11 rounded-xl text-sm font-bold transition-colors duration-150 ${
+            view === "grid" ? "bg-primary text-primary-ink" : "text-muted"
           }`}
         >
           Grille
@@ -305,8 +320,8 @@ export function Board({ initialState }: { initialState: SessionState }) {
           type="button"
           onClick={() => setView("order")}
           aria-pressed={view === "order"}
-          className={`h-11 rounded-md text-sm font-medium transition-colors duration-150 ${
-            view === "order" ? "bg-raised text-ink" : "text-muted"
+          className={`h-11 rounded-xl text-sm font-bold transition-colors duration-150 ${
+            view === "order" ? "bg-primary text-primary-ink" : "text-muted"
           }`}
         >
           Ordre de sortie
@@ -322,7 +337,7 @@ export function Board({ initialState }: { initialState: SessionState }) {
             onTap={handleNumberTap}
           />
           <div>
-            <h2 className="mb-2 text-sm font-medium text-star-dim">
+            <h2 className="mb-2 text-sm font-bold text-star-dim">
               ★ Étoiles ({MIN_STAR_NUMBER}–{MAX_NUMBER})
             </h2>
             <NumberGrid
@@ -350,10 +365,8 @@ export function Board({ initialState }: { initialState: SessionState }) {
                     <button
                       type="button"
                       onClick={() => handleNumberTap(draw.number)}
-                      className={`flex h-14 w-full items-center justify-between rounded-lg px-4 transition-colors duration-150 ${
-                        isArmed
-                          ? "bg-danger text-danger-ink"
-                          : "bg-surface active:bg-raised"
+                      className={`flex h-14 w-full items-center justify-between px-4 ${BUBBLE_PRESS} ${
+                        isArmed ? BUBBLE_VARIANTS.danger : BUBBLE_VARIANTS.neutral
                       }`}
                     >
                       <span
@@ -376,28 +389,25 @@ export function Board({ initialState }: { initialState: SessionState }) {
       )}
 
       <footer className="mt-auto pt-4">
-        <button
+        <Button
           type="button"
           onClick={startNewGame}
           disabled={creating}
-          className={`h-12 w-full rounded-lg text-sm font-medium transition-colors duration-150 disabled:opacity-50 ${
-            confirmNewGame
-              ? "bg-danger text-danger-ink"
-              : "bg-surface text-muted active:bg-raised"
-          }`}
+          variant={confirmNewGame ? "danger" : "neutral"}
+          className="h-12 w-full text-sm"
         >
           {creating
             ? "Création…"
             : confirmNewGame
               ? "Confirmer — nouvelle grille, nouveau code"
               : "Nouvelle partie"}
-        </button>
+        </Button>
       </footer>
 
       {toast && (
         <p
           role="alert"
-          className="fixed inset-x-4 bottom-4 rounded-lg bg-danger px-4 py-3 text-center text-sm font-medium text-danger-ink"
+          className={`fixed inset-x-4 bottom-4 px-4 py-3 text-center text-sm font-bold ${BUBBLE_CARD} ${BUBBLE_VARIANTS.danger}`}
         >
           {toast}
         </p>
@@ -428,10 +438,18 @@ function NumberGrid({
       {numbers.map((n) => {
         const isDrawn = drawn.has(n);
         const isArmed = armed === n;
-        let look = "bg-surface text-muted active:bg-raised";
-        if (isArmed) look = "bg-danger text-danger-ink";
-        else if (isDrawn) look = star ? "bg-star text-star-ink" : "bg-primary text-primary-ink";
-        else if (star) look = "bg-surface text-star-dim active:bg-raised";
+        // Cases non tirées : contour discret ; tirées/armées : sticker plein
+        // (contour net + ombre dure) — version allégée de la recette bubble
+        // pour ne pas surcharger 89 cases sur un écran de 320 px.
+        let look = "border-outline/40 bg-surface text-muted active:bg-raised";
+        if (isArmed)
+          look =
+            "border-outline bg-danger text-danger-ink shadow-[2px_2px_0_0_var(--outline)]";
+        else if (isDrawn)
+          look = star
+            ? "border-outline bg-star text-star-ink shadow-[2px_2px_0_0_var(--outline)]"
+            : "border-outline bg-primary text-primary-ink shadow-[2px_2px_0_0_var(--outline)]";
+        else if (star) look = "border-outline/40 bg-surface text-star-dim active:bg-raised";
         return (
           <button
             key={n}
@@ -445,7 +463,7 @@ function NumberGrid({
                   ? `${n} sorti — taper pour retirer`
                   : `Noter le ${n}`
             }
-            className={`flex min-h-12 items-center justify-center rounded-md font-mono text-xl font-medium tabular-nums transition-colors duration-150 ${look}`}
+            className={`flex min-h-12 items-center justify-center rounded-xl border-2 font-mono text-xl font-semibold tabular-nums transition-colors duration-150 ${look}`}
           >
             {n}
           </button>

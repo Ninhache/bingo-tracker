@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Icône de marque « Gartic Phone » : étoile doodle sur violet.
+       Couleurs en dur (hex) : les variables CSS de la page ne s'appliquent
+       pas à un favicon — valeurs sRGB des tokens de globals.css. -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#341a62" stroke="#0f0a18" stroke-width="4"/>
+  <polygon points="32,8 39.2,24.6 57.2,26.3 43.8,38.3 47.7,55.9 32,46.7 16.3,55.9 20.2,38.3 6.8,26.3 24.8,24.6" fill="#f5dc3e" stroke="#0f0a18" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="27" cy="31.5" r="2.3" fill="#0f0a18"/>
+  <circle cx="37" cy="31.5" r="2.3" fill="#0f0a18"/>
+  <path d="M26.5 38 Q32 43 37.5 38" fill="none" stroke="#0f0a18" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,33 +1,37 @@
 @import "tailwindcss";
 
 /*
- * Palette Bingo Tracker — thème « nuit indigo » (usage en salle sombre,
- * cf. PRODUCT.md ; le noir pur a été écarté sur retour utilisateur).
- * Toute la surface vit dans la famille indigo (hue 265) ; les numéros
- * classiques sortis brillent en cobalt, les étoiles en or.
+ * Palette Bingo Tracker — thème « Gartic Phone » (pop cartoon doodle).
+ * Fond en dégradé violet profond → magenta ; surfaces violettes saturées ;
+ * accents électriques (lime, jaune néon, rose punchy) cernés d'un contour
+ * quasi-noir épais, esprit sticker/BD (cf. docs/specs/da-gartic-phone.md).
+ * Contrastes WCAG mesurés : toutes les paires texte/fond sont ≥ 4.5:1
+ * (tableau complet dans la spec) — à re-vérifier à chaque retouche.
  */
 :root {
-  --bg: oklch(0.22 0.045 265);
-  --surface: oklch(0.27 0.05 265);
-  --raised: oklch(0.33 0.055 265);
-  --edge: oklch(0.4 0.06 265);
-  --ink: oklch(0.95 0.01 265);
-  --muted: oklch(0.74 0.03 265);
-  --primary: oklch(0.6 0.17 250);
-  --primary-ink: oklch(0.99 0 0);
-  --star: oklch(0.85 0.13 85);
-  --star-dim: oklch(0.78 0.11 85);
-  --star-ink: oklch(0.25 0.05 85);
-  --danger: oklch(0.55 0.19 25);
+  --bg-from: oklch(0.3 0.12 295);
+  --bg-to: oklch(0.24 0.105 322);
+  --bg: oklch(0.27 0.12 308);
+  --surface: oklch(0.36 0.13 300);
+  --raised: oklch(0.44 0.14 300);
+  --outline: oklch(0.16 0.03 300);
+  --ink: oklch(0.98 0.01 300);
+  --muted: oklch(0.83 0.05 300);
+  --primary: oklch(0.85 0.215 130);
+  --primary-ink: oklch(0.18 0.02 130);
+  --star: oklch(0.89 0.168 100);
+  --star-dim: oklch(0.88 0.16 100);
+  --star-ink: oklch(0.18 0.02 100);
+  --danger: oklch(0.55 0.21 350);
   --danger-ink: oklch(0.99 0 0);
-  --danger-soft: oklch(0.76 0.14 25);
+  --danger-soft: oklch(0.8 0.135 350);
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
-  --color-edge: var(--edge);
+  --color-outline: var(--outline);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-primary: var(--primary);
@@ -38,14 +42,17 @@
   --color-danger: var(--danger);
   --color-danger-ink: var(--danger-ink);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-baloo);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--bg);
+  /* Couleur unie en repli (impression, forced-colors) sous le dégradé fixe. */
+  background-color: var(--bg);
+  background-image: linear-gradient(160deg, var(--bg-from) 0%, var(--bg-to) 100%);
+  background-attachment: fixed;
   color: var(--ink);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-baloo), system-ui, sans-serif;
 }
 
 /* Le mouvement signale l'état, jamais plus (PRODUCT.md) — et jamais contre l'utilisateur. */
