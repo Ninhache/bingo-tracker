@@ -16,13 +16,19 @@ Succès = plus personne ne demande à l'animatrice de répéter, une erreur de s
 
 ## Brand Personality
 
-Utilitaire pur : invisible, rapide, fiable. L'outil disparaît derrière la tâche.
+Pop & électrique, esprit doodle de jeu entre amis (référence : Gartic Phone).
+L'app a du caractère — violets saturés, accents lime et jaune néon, contours
+noirs épais, formes bubble, mascottes gribouillées — mais la personnalité vit
+dans les formes et les couleurs, jamais dans le temps de réaction : lire un
+numéro et cocher restent instantanés. Pendant la partie, l'écran de jeu reste
+sobre ; les touches loufoques vivent hors du flux (états vides, accueil).
 
 ## Anti-references
 
-- Gamification, paillettes, confettis — le fun est dans la salle, pas dans l'app.
+- Animations chorégraphiées ou séquences de chargement qui retardent la
+  lecture du dernier numéro ou l'action de cocher.
+- Confettis/particules au tap — le bruit visuel casse le repérage en un coup d'œil.
 - Dashboard SaaS surchargé (stats, cartes, KPI).
-- Animations décoratives ou séquences de chargement chorégraphiées.
 - Onboarding verbeux — on arrive, on tape un prénom, on joue.
 
 ## Design Principles
