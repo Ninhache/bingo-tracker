@@ -1,4 +1,4 @@
-# Spec — Bingo Tracker (`bingo.ninhache.fr`)
+# Spec — Bingo Tracker
 
 > POC d'un tracker de tirage partagé pour les soirées bingo drag queen.
 > Voir `PRODUCT.md` pour le contexte produit et les principes de design.
@@ -16,7 +16,7 @@
 - **Rejoindre via code** = être automatiquement **lié** à la session (elle apparaît sur ta home). Si pas encore de prénom, on le demande à ce moment-là.
 - **Droits** : quiconque est lié à une session (donc quiconque a le code) peut **cocher et décocher** les tirages. Décision assumée : le code est le secret d'édition.
 
-### Garde-fous (le site est public, le VPS ne doit pas être une porte ouverte)
+### Garde-fous (le site est public, le serveur ne doit pas être une porte ouverte)
 
 - Codes de session : 6 caractères, alphabet non ambigu (`ABCDEFGHJKMNPQRSTUVWXYZ23456789`), générés par CSPRNG → non devinables, non énumérables.
 - Rate-limiting (en mémoire, par IP) sur : création de session, résolution de code, création d'identité.
@@ -92,8 +92,8 @@ Cookie : JWT signé HS256 (`SESSION_SECRET`) ou valeur signée maison, `HttpOnly
 - **Next.js 16** (App Router, version patchée ≥ 16.1.5 — CVE RCE), TypeScript, Tailwind.
 - **Prisma ORM** (choix : familiarité de l'équipe), client en singleton global lazy (pattern officiel Next.js — jamais un `new PrismaClient()` par requête).
 - Schéma appliqué par `prisma db push` (POC ; pas de migrations versionnées).
-- **Build `output: "standalone"`** → Dockerfile multi-stage → service dans le docker-compose existant du VPS, derrière le reverse proxy pour `bingo.ninhache.fr`.
-- Base : le Postgres 15 existant du VPS, database interne **`bingo`** + user dédié (créés à la main).
+- **Build `output: "standalone"`** → Dockerfile multi-stage → service Docker autonome derrière un reverse proxy (voir README § Self-host).
+- Base : database dédiée **`bingo`** + user dédié dans un PostgreSQL ≥ 15 existant.
 - Env : `DATABASE_URL`, `SESSION_SECRET`. `.env*` jamais commité ; `.env.example` fourni.
 
 ## 7. Critères d'acceptation

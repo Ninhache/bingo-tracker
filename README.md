@@ -52,48 +52,38 @@ npm run dev
 
 Aucun fichier `.env*` n'est commité (seul `.env.example` l'est).
 
-## Déploiement sur le VPS (`bingo.ninhache.fr`)
+## Self-host (Docker)
 
-### 1. Database et user dédiés dans le Postgres existant
+### 1. Base de données
 
-```bash
-docker exec -it nest-portfolio-db psql -U <SUPERUSER> -d postgres <<'SQL'
+Une database et un user dédiés dans n'importe quel PostgreSQL ≥ 15 :
+
+```sql
 CREATE USER bingo WITH PASSWORD '<MOT_DE_PASSE_FORT>';
 CREATE DATABASE bingo OWNER bingo;
-SQL
 ```
 
-Le user `bingo` n'a aucun droit sur la database `portfolio`.
-
-### 2. Service dans le docker-compose existant
-
-Cloner ce repo sur le VPS, puis ajouter au `docker-compose.yml` (le service
-Postgres existant s'appelle `db`) :
+### 2. Service Docker
 
 ```yaml
+services:
   bingo:
-    build: /chemin/vers/bingo-cecile
-    container_name: bingo
+    build: /chemin/vers/ce/repo
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://bingo:<MOT_DE_PASSE_FORT>@db:5432/bingo
+      DATABASE_URL: postgresql://bingo:<MOT_DE_PASSE_FORT>@<HOTE_POSTGRES>:5432/bingo
       SESSION_SECRET: <openssl rand -base64 48>
     ports:
-      - '127.0.0.1:3001:3000'   # exposé en local uniquement, derrière le reverse proxy
-    depends_on:
-      - db
+      - '127.0.0.1:3001:3000'   # exposé en local uniquement, derrière un reverse proxy
 ```
-
-`db:5432` = port interne du conteneur Postgres (le port publié 5433/5432 ne
-sert que depuis l'extérieur du réseau Docker).
 
 ### 3. Appliquer le schéma
 
-Depuis le clone sur le VPS (une fois, et à chaque évolution du schéma) :
+Depuis le clone (une fois, et à chaque évolution du schéma) :
 
 ```bash
 npm ci
-DATABASE_URL="postgresql://bingo:<MOT_DE_PASSE_FORT>@localhost:<PORT_PUBLIE>/bingo" npx prisma db push
+DATABASE_URL="postgresql://bingo:<MOT_DE_PASSE_FORT>@<HOTE>:<PORT>/bingo" npx prisma db push
 ```
 
 ### 4. Build & run
@@ -104,8 +94,9 @@ docker compose up -d --build bingo
 
 ### 5. Reverse proxy
 
-Faire pointer `bingo.ninhache.fr` → `127.0.0.1:3001` (avec TLS). L'app lit
-`X-Forwarded-For` pour le rate-limiting : le proxy doit le transmettre.
+Servir en HTTPS derrière le reverse proxy de votre choix, pointé sur le port
+publié. Deux en-têtes indispensables : `X-Forwarded-For` (le rate-limiting de
+l'app en dépend) et `X-Forwarded-Proto`.
 
 ## Sécurité — ce qui est couvert (et assumé)
 
