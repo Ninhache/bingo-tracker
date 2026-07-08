@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# runbook de déploiement personnel (infra spécifique, jamais versionné)
+/deploy.local/
+
 # vercel
 .vercel
 
