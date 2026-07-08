@@ -1,0 +1,65 @@
+// Schéma du Bingo Tracker — voir docs/specs/bingo-tracker.md §3.
+// Contrainte non exprimable ici : number ∈ [1, 89] — validée côté serveur (src/lib/bingo.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(30)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  createdSessions Session[]       @relation("SessionCreator")
+  memberships     SessionMember[]
+  draws           Draw[]
+
+  @@map("users")
+}
+
+model Session {
+  id             String   @id @default(uuid()) @db.Uuid
+  code           String   @unique @db.VarChar(6)
+  creatorId      String   @map("creator_id") @db.Uuid
+  supersededById String?  @map("superseded_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  creator      User            @relation("SessionCreator", fields: [creatorId], references: [id])
+  supersededBy Session?        @relation("Supersession", fields: [supersededById], references: [id])
+  supersedes   Session[]       @relation("Supersession")
+  members      SessionMember[]
+  draws        Draw[]
+
+  @@map("sessions")
+}
+
+model SessionMember {
+  sessionId String   @map("session_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  joinedAt  DateTime @default(now()) @map("joined_at") @db.Timestamptz()
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, userId])
+  @@map("session_members")
+}
+
+model Draw {
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @map("session_id") @db.Uuid
+  number    Int      @db.SmallInt
+  drawnById String   @map("drawn_by") @db.Uuid
+  drawnAt   DateTime @default(now()) @map("drawn_at") @db.Timestamptz()
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  drawnBy User    @relation(fields: [drawnById], references: [id])
+
+  @@unique([sessionId, number])
+  @@map("draws")
+}
