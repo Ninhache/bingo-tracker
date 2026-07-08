@@ -72,7 +72,7 @@ draws
 - **Cocher** : tap sur un numéro non coché dans la grille.
 - **Décocher** : tap sur un numéro coché → confirmation légère (2ᵉ tap « Retirer ? ») pour éviter le mistap, jamais de modal.
 - **Nouvelle partie** : bouton (avec confirmation) → crée une session fraîche, y lie l'utilisateur, redirige. La session d'origine reçoit `superseded_by = <nouvelle session>` ; le polling des autres membres le détecte et affiche un bandeau « Nouvelle partie lancée → rejoindre » (un tap pour basculer).
-- **Partage** : le code affiché en gros + bouton copier le lien.
+- **Partage** : le code affiché en gros est lui-même le bouton — un tap copie le lien de la partie (feedback « Lien copié ✓ » en place).
 - **Synchro** : polling toutes les 2 s (endpoint d'état) ; les mutations rafraîchissent immédiatement. Optimistic UI sur le tap.
 
 ## 5. API (route handlers)
